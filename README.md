@@ -1,6 +1,6 @@
 # 🎬 Nevan Motion — Multi-Skill Motion Graphic Studio untuk Google Antigravity
 
-> **Buat video Motion Graphic 3D, Dokumenter Buku Pop-Up, & 2.5D Dark Folklore Motion Comic `60 FPS` otomatis pakai AI — tanpa Blender dan tanpa After Effects!**
+> **Buat video Motion Graphic 3D, Dokumenter Buku Pop-Up, 2.5D Dark Folklore Motion Comic, & Cozy 16-Bit Anime Pixel Storytelling `60 FPS` otomatis pakai AI — tanpa Blender dan tanpa After Effects!**
 > Seluruh skill di repository ini mendukung alur **VO-First ElevenLabs v4**, mastering audio **`-14 LUFS`**, render paralel **MP4 `60 FPS`**, serta **Paket Publikasi ChatGPT (`out/publikasi-chatgpt.md`)** otomatis untuk caption sosmed, YouTube chapters, dan prompt generate thumbnail!
 
 ---
@@ -14,6 +14,7 @@ Cukup buka repository ini di **Google Antigravity**, seluruh skill di bawah **ot
 | **1** | **`nevan-motion-3d`** *(v3.3)* | **3D Explainer Dual-Mode:**<br>• Mode `motion-only`: Pure Motion Graphic 3D layar penuh, 3D tilt, *Workflow Diagram SVG*, *Bento Showcase*, progress track 5 langkah, Tablet 3D terpusat<br>• Mode `character`: Presenter Karakter 3D Voxel Chibi wajah muda ekspresif + UI Glassmorphism | `9:16` & `16:9` |
 | **2** | **`nevan-popup-book`** *(v1.0)* | **3D Pop-Up Storybook / Diorama Kertas 3D:**<br>Buku pop-up terbuka di atas meja kayu gelap, potongan kertas die-cut bertepi putih tebal yang melipat & berdiri tegak 3D, **transisi balik halaman kertas 3D melengkung 180° nyata**, lentera PointLight hangat + efek lampu padam dramatis, hujan 3D, & subtitle dokumenter sorot emas | `16:9` & `9:16` |
 | **3** | **`nevan-noir-story`** *(v1.0)* | **2.5D Dark Folklore, Horor & Mystery Motion Comic:**<br>Ilustrasi komik tinta gelap cel-shaded (mendukung **Pro AI Comic Art `assets/*.jpg`** maupun 8 latar + karakter prosedural offline), Ken Burns 2.5D, kabut mengalir, kedipan lampu minyak hangat, kunang-kunang, asap dupa, siluet rumput bawah, header editorial 3-baris dinamis (`beats[]`), caption ALL-CAPS Impact ber-outline hitam + sorot emas, & audio pelog/misteri | `9:16` & `16:9` |
+| **4** | **`nevan-pixel-story`** *(v1.0)* | **Cozy 16-Bit Lo-Fi Anime Pixel Storytelling (Psikologi & Sains Relatable):**<br>Ilustrasi pixel art 16-bit konsisten (mendukung multi-frame pergantian ekspresi `frames[]` maupun 3 latar pixel offline), HUD telemetri retro pixel bitmap 5x7 (`PSFont` termasuk live counter `22% → 50%` & titik ketik animasi), kartu notifikasi chat modern melayang, gelembung ketik pixel, cahaya cyan layar HP + efek layar mati (`screenOffAt`), spinning pixel loader & garis panik, subtitle word-pop ALL-CAPS kuning, & audio lo-fi Rhodes/chiptune | `9:16` & `16:9` |
 
 *(Repository ini bersifat modular — tema motion graphic baru di masa depan cukup ditambahkan ke `.agents/skills/<nama-tema>/`.)*
 
@@ -29,6 +30,9 @@ Cukup buka repository ini di **Google Antigravity**, seluruh skill di bawah **ot
 
 ### 3. `nevan-noir-story` *(2.5D Dark Folklore & Mystery Motion Comic)*
 <img src="docs/preview-noir-story.jpg" alt="Preview nevan-noir-story" width="520" />
+
+### 4. `nevan-pixel-story` *(Cozy 16-Bit Lo-Fi Anime Pixel Storytelling)*
+<img src="docs/preview-pixel-story.jpg" alt="Preview nevan-pixel-story" width="520" />
 
 ---
 
@@ -58,12 +62,13 @@ pip install -r requirements.txt
 
 ### 3. Buka Folder di Google Antigravity
 - Buka folder `nevan-motion` sebagai workspace di **Google Antigravity**.
-- Seluruh skill di `.agents/skills/` (`nevan-motion-3d`, `nevan-popup-book`, & `nevan-noir-story`) langsung aktif otomatis!
+- Seluruh skill di `.agents/skills/` (`nevan-motion-3d`, `nevan-popup-book`, `nevan-noir-story`, & `nevan-pixel-story`) langsung aktif otomatis!
 - *(Opsional — Pasang Global agar bisa dipakai di proyek lain)*:
   ```bash
   python .agents/skills/nevan-motion-3d/scripts/install_global.py
   python .agents/skills/nevan-popup-book/scripts/install_global.py
   python .agents/skills/nevan-noir-story/scripts/install_global.py
+  python .agents/skills/nevan-pixel-story/scripts/install_global.py
   ```
 
 ---
@@ -81,6 +86,9 @@ Kamu bebas memilih model AI apa saja (misalnya **Gemini 4 Neon** atau **Gemini 4
 ### C. Pakai `nevan-noir-story` (Mitos Nusantara / Misteri / Horor 2.5D Motion Comic)
 > *"Pakai skill `nevan-noir-story`, format 9:16 durasi 60–90 detik, buat ilustrasi komik gelap cel-shaded pakai image-generator. Topiknya: **Mitos Nusantara: Misteri Tuyul & Penangkal Tradisional**. Buat dulu naskah VO santai tapi misterius untuk ElevenLabs v4."*
 
+### D. Pakai `nevan-pixel-story` (Cozy 16-Bit Anime Pixel — Psikologi & Sains Relatable)
+> *"Pakai skill `nevan-pixel-story`, format 9:16 durasi 25–45 detik, handle `@namakamu`, buat ilustrasi anime pixel art 16-bit konsisten pakai image-generator. Topiknya: **Kenapa Chat 'P' Doang Lebih Bikin Stres Secara Ilmiah**. Buat dulu naskah VO santai & punchy untuk ElevenLabs v4."*
+
 ### Alur Produksi VO-First + Publikasi ChatGPT
 1. **Salin Naskah ke ElevenLabs v4** — Skill membuat `naskah-elevenlabs-v4.txt` lalu berhenti menunggumu.
 2. **Taruh File VO ke Folder Episode** — Simpan audio `.mp3` / `.wav` di `<folder-episode>/audio/`.
@@ -96,7 +104,8 @@ nevan-motion/
 ├── .agents/skills/
 │   ├── nevan-motion-3d/      # Skill #1: Dual-Mode 3D Explainer (Pure Motion & 3D Chibi)
 │   ├── nevan-popup-book/     # Skill #2: 3D Pop-Up Paper Diorama Storybook
-│   └── nevan-noir-story/     # Skill #3: 2.5D Dark Folklore & Mystery Motion Comic
+│   ├── nevan-noir-story/     # Skill #3: 2.5D Dark Folklore & Mystery Motion Comic
+│   └── nevan-pixel-story/    # Skill #4: Cozy 16-Bit Lo-Fi Anime Pixel Storytelling
 ├── docs/                     # Preview hasil render tiap skill
 ├── package.json              # Three.js & Puppeteer Core
 ├── requirements.txt          # Faster-Whisper, NumPy, Pillow, Edge-TTS
