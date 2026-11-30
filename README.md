@@ -1,6 +1,6 @@
 # 🎬 Nevan Motion — Multi-Skill Motion Graphic Studio untuk Google Antigravity
 
-> **Buat video Motion Graphic 3D & Dokumenter Buku Pop-Up `60 FPS` otomatis pakai AI — tanpa Blender dan tanpa After Effects!**
+> **Buat video Motion Graphic 3D, Dokumenter Buku Pop-Up, & 2.5D Dark Folklore Motion Comic `60 FPS` otomatis pakai AI — tanpa Blender dan tanpa After Effects!**
 > Seluruh skill di repository ini mendukung alur **VO-First ElevenLabs v4**, mastering audio **`-14 LUFS`**, render paralel **MP4 `60 FPS`**, serta **Paket Publikasi ChatGPT (`out/publikasi-chatgpt.md`)** otomatis untuk caption sosmed, YouTube chapters, dan prompt generate thumbnail!
 
 ---
@@ -13,6 +13,7 @@ Cukup buka repository ini di **Google Antigravity**, seluruh skill di bawah **ot
 | :-: | :--- | :--- | :---: |
 | **1** | **`nevan-motion-3d`** *(v3.3)* | **3D Explainer Dual-Mode:**<br>• Mode `motion-only`: Pure Motion Graphic 3D layar penuh, 3D tilt, *Workflow Diagram SVG*, *Bento Showcase*, progress track 5 langkah, Tablet 3D terpusat<br>• Mode `character`: Presenter Karakter 3D Voxel Chibi wajah muda ekspresif + UI Glassmorphism | `9:16` & `16:9` |
 | **2** | **`nevan-popup-book`** *(v1.0)* | **3D Pop-Up Storybook / Diorama Kertas 3D:**<br>Buku pop-up terbuka di atas meja kayu gelap, potongan kertas die-cut bertepi putih tebal yang melipat & berdiri tegak 3D, **transisi balik halaman kertas 3D melengkung 180° nyata**, lentera PointLight hangat + efek lampu padam dramatis, hujan 3D, & subtitle dokumenter sorot emas | `16:9` & `9:16` |
+| **3** | **`nevan-noir-story`** *(v1.0)* | **2.5D Dark Folklore, Horor & Mystery Motion Comic:**<br>Ilustrasi komik tinta gelap cel-shaded (mendukung **Pro AI Comic Art `assets/*.jpg`** maupun 8 latar + karakter prosedural offline), Ken Burns 2.5D, kabut mengalir, kedipan lampu minyak hangat, kunang-kunang, asap dupa, siluet rumput bawah, header editorial 3-baris dinamis (`beats[]`), caption ALL-CAPS Impact ber-outline hitam + sorot emas, & audio pelog/misteri | `9:16` & `16:9` |
 
 *(Repository ini bersifat modular — tema motion graphic baru di masa depan cukup ditambahkan ke `.agents/skills/<nama-tema>/`.)*
 
@@ -27,6 +28,9 @@ Cukup buka repository ini di **Google Antigravity**, seluruh skill di bawah **ot
 
 ### 2. Skill `nevan-popup-book` (3D Pop-Up Paper Diorama Storybook)
 ![Preview 3D Pop-Up Storybook](docs/preview-popup-book.jpg)
+
+### 3. Skill `nevan-noir-story` (2.5D Dark Folklore & Mystery Motion Comic)
+![Preview 2.5D Dark Folklore Motion Comic](docs/preview-noir-story.jpg)
 
 ---
 
@@ -56,11 +60,12 @@ pip install -r requirements.txt
 
 ### 3. Buka Folder di Google Antigravity
 - Buka folder `nevan-motion` sebagai workspace di **Google Antigravity**.
-- Seluruh skill di `.agents/skills/` (`nevan-motion-3d` & `nevan-popup-book`) langsung aktif otomatis!
+- Seluruh skill di `.agents/skills/` (`nevan-motion-3d`, `nevan-popup-book`, & `nevan-noir-story`) langsung aktif otomatis!
 - *(Opsional — Pasang Global agar bisa dipakai di proyek lain)*:
   ```bash
   python .agents/skills/nevan-motion-3d/scripts/install_global.py
   python .agents/skills/nevan-popup-book/scripts/install_global.py
+  python .agents/skills/nevan-noir-story/scripts/install_global.py
   ```
 
 ---
@@ -69,14 +74,14 @@ pip install -r requirements.txt
 
 Kamu bebas memilih model AI apa saja (misalnya **Gemini 4 Neon** atau **Gemini 4 Hydrogen**):
 
-### A. Pakai `nevan-motion-3d` (Mode Pure Motion Graphic)
+### A. Pakai `nevan-motion-3d` (Mode Pure Motion Graphic / Karakter 3D)
 > *"Pakai skill `nevan-motion-3d` mode `motion-only`, format 9:16 durasi 1:30–2 menit, handle `@namakamu`. Topiknya: **Cara Bikin Website Portofolio Otomatis Pakai AI**. Buat narasi VO dulu untuk ElevenLabs v4."*
 
-### B. Pakai `nevan-motion-3d` (Mode Karakter 3D Chibi)
-> *"Pakai skill `nevan-motion-3d` mode `character`, format 9:16 durasi 90 detik. Topiknya: **5 Kebiasaan Produktif Pakai AI**. Buat narasi VO dulu untuk ElevenLabs v4."*
-
-### C. Pakai `nevan-popup-book` (Dokumenter / Storytelling Buku Pop-Up 3D)
+### B. Pakai `nevan-popup-book` (Dokumenter / Storytelling Buku Pop-Up 3D)
 > *"Pakai skill `nevan-popup-book`, format 16:9 (YouTube dokumenter) durasi 2–3 menit. Topiknya: **Kisah Nyata Perang Manggopoh 1908** (atau sejarah/biografi/cerita rakyat pilihanmu). Buat dulu naskah storytelling untuk ElevenLabs v4, nanti setelah VO jadi baru eksekusi buku pop-up 3D-nya."*
+
+### C. Pakai `nevan-noir-story` (Mitos Nusantara / Misteri / Horor 2.5D Motion Comic)
+> *"Pakai skill `nevan-noir-story`, format 9:16 durasi 60–90 detik, buat ilustrasi komik gelap cel-shaded pakai image-generator. Topiknya: **Mitos Nusantara: Misteri Tuyul & Penangkal Tradisional**. Buat dulu naskah VO santai tapi misterius untuk ElevenLabs v4."*
 
 ### Alur Produksi VO-First + Publikasi ChatGPT
 1. **Salin Naskah ke ElevenLabs v4** — Skill membuat `naskah-elevenlabs-v4.txt` lalu berhenti menunggumu.
@@ -92,7 +97,8 @@ Kamu bebas memilih model AI apa saja (misalnya **Gemini 4 Neon** atau **Gemini 4
 nevan-motion/
 ├── .agents/skills/
 │   ├── nevan-motion-3d/      # Skill #1: Dual-Mode 3D Explainer (Pure Motion & 3D Chibi)
-│   └── nevan-popup-book/     # Skill #2: 3D Pop-Up Paper Diorama Storybook
+│   ├── nevan-popup-book/     # Skill #2: 3D Pop-Up Paper Diorama Storybook
+│   └── nevan-noir-story/     # Skill #3: 2.5D Dark Folklore & Mystery Motion Comic
 ├── docs/                     # Preview hasil render tiap skill
 ├── package.json              # Three.js & Puppeteer Core
 ├── requirements.txt          # Faster-Whisper, NumPy, Pillow, Edge-TTS

@@ -1,8 +1,8 @@
 {
   "name": "nevan-motion",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "private": true,
-  "description": "Multi-Skill Motion Graphic Studio untuk Google Antigravity — nevan-motion-3d (Dual-Mode 3D Chibi & Pure Motion Graphic) + nevan-popup-book (3D Pop-Up Storybook Diorama), VO-First ElevenLabs v4, 60fps MP4 & ChatGPT Publish Kit",
+  "description": "Multi-Skill Motion Graphic Studio untuk Google Antigravity — nevan-motion-3d (Dual-Mode 3D Explainer), nevan-popup-book (3D Pop-Up Storybook), & nevan-noir-story (2.5D Dark Folklore Motion Comic), VO-First ElevenLabs v4, 60fps MP4 & ChatGPT Publish Kit",
   "dependencies": {
     "puppeteer-core": "^24.0.0",
     "three": "^0.170.0"
