@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Nevan Pop-Up Book 3D Episode</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0b0d10;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #stage-root {
+      position: relative;
+      width: 1920px; height: 1080px;
+      overflow: hidden;
+      background: #101214;
+      transform-origin: top left;
+    }
+    body[data-format="9x16"] #stage-root {
+      width: 1080px; height: 1920px;
+    }
+
+    #gl-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      display: block;
+    }
+
+    /* Vinyet sinematik halus atas & bawah */
+    #vignette {
+      position: absolute; inset: 0; pointer-events: none; z-index: 10;
+      background:
+        radial-gradient(ellipse at center, transparent 58%, rgba(8, 10, 14, 0.42) 100%),
+        linear-gradient(to top, rgba(8, 10, 14, 0.78) 0%, rgba(8, 10, 14, 0.25) 16%, transparent 32%);
+    }
+
+    #hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+
+    /* Badge Bab Pojok Kiri Atas (Gaya Dokumenter Sinematik!) */
+    #npb-chapter {
+      position: absolute;
+      top: 42px; left: 48px;
+      transition: none;
+    }
+    body[data-format="9x16"] #npb-chapter {
+      top: 158px; left: 48px;
+    }
+    .npb-chap-pill {
+      display: inline-flex; align-items: center; gap: 14px;
+      background: rgba(14, 17, 21, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      padding: 12px 22px 12px 16px;
+      border-radius: 6px;
+      color: #efeae0;
+      font-size: 20px; font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    body[data-format="9x16"] .npb-chap-pill { font-size: 21px; padding: 13px 22px 13px 16px; }
+    .npb-chap-bar {
+      width: 5px; height: 24px; border-radius: 2px; flex-shrink: 0;
+    }
+
+    /* Watermark kreator halus pojok kanan atas */
+    #npb-brand {
+      position: absolute; top: 46px; right: 52px;
+    }
+    body[data-format="9x16"] #npb-brand { top: 164px; right: 52px; }
+    .npb-wm {
+      color: rgba(242, 237, 226, 0.55);
+      font-size: 20px; font-weight: 700; letter-spacing: 0.04em;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Subtitle Dokumenter Bawah dengan Sorot Emas Hangat */
+    #npb-subtitle {
+      position: absolute;
+      left: 110px; right: 110px; bottom: 52px;
+      display: flex; justify-content: center; text-align: center;
+    }
+    body[data-format="9x16"] #npb-subtitle {
+      left: 64px; right: 64px; bottom: 430px;
+    }
+    .npb-sub-line {
+      font-size: 38px; font-weight: 600; line-height: 1.38;
+      color: #f2eee4;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.92), 0 1px 4px rgba(0, 0, 0, 0.95);
+      max-width: 1460px;
+    }
+    body[data-format="9x16"] .npb-sub-line {
+      font-size: 42px; font-weight: 700;
+    }
+    .npb-w { display: inline; }
+    .npb-w.is-on {
+      font-weight: 800;
+      text-shadow: 0 0 18px rgba(244, 201, 93, 0.42), 0 3px 12px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Preview HUD interaktif (sembunyi saat ?clean) */
+    #preview-hud {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92); color: #fff;
+      padding: 10px 18px; border-radius: 14px;
+      display: flex; align-items: center; gap: 14px; z-index: 999;
+      font-size: 14px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    body.is-clean #preview-hud { display: none; }
+    #preview-hud button {
+      background: #d97706; color: #fff; border: none; border-radius: 8px;
+      padding: 6px 14px; font-weight: 700; cursor: pointer;
+    }
+    #preview-hud input[type=range] { width: 280px; }
+  </style>
+</head>
+<body data-format="16x9">
+  <div id="stage-root">
+    <canvas id="gl-canvas"></canvas>
+    <div id="vignette"></div>
+    <div id="hud-layer">
+      <div id="npb-chapter"></div>
+      <div id="npb-brand"></div>
+      <div id="npb-subtitle"></div>
+    </div>
+  </div>
+
+  <div id="preview-hud">
+    <button id="btn-play">▶ Play</button>
+    <input id="rng-seek" type="range" min="0" max="10" step="0.02" value="0" />
+    <span id="lbl-time">0.00s / 0.00s</span>
+    <span id="lbl-scene" style="color:#fcd34d"></span>
+  </div>
+
+  <script src="src/config.js"></script>
+  <script src="src/words.js"></script>
+  <script src="src/episode.js"></script>
+
+  <script type="module">
+    import * as THREE from '/vendor/three/build/three.module.min.js';
+    import { clamp, lerp, evaluatePageTurn, collectAudioCues } from './engine/npb-core.js';
+    import { PopUpBookStage } from './engine/npb-book.js';
+    import { PopUpBookUI } from './engine/npb-ui.js';
+
+    const params = new URLSearchParams(location.search);
+    const isClean = params.has('clean');
+    if (isClean) document.body.classList.add('is-clean');
+
+    const cfg = window.EPISODE_CONFIG || {};
+    const ep = window.EPISODE_DATA || { duration: 10, pages: [] };
+    const words = window.WORDS || [];
+
+    const isPortrait = (cfg.format === '9x16') || document.body.dataset.format === '9x16';
+    document.body.dataset.format = isPortrait ? '9x16' : '16x9';
+    const W = isPortrait ? 1080 : 1920;
+    const H = isPortrait ? 1920 : 1080;
+
+    const stageRoot = document.getElementById('stage-root');
+    function fitPreview() {
+      if (isClean) { stageRoot.style.transform = 'none'; return; }
+      const s = Math.min((window.innerWidth - 20) / W, (window.innerHeight - 90) / H, 1);
+      stageRoot.style.transform = `scale(${s})`;
+      stageRoot.style.margin = `${Math.max(8, (window.innerHeight - 70 - H * s) / 2)}px auto 0`;
+    }
+    fitPreview();
+    window.addEventListener('resize', fitPreview);
+
+    const canvas = document.getElementById('gl-canvas');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(W, H, false);
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(isPortrait ? 44 : 33, W / H, 0.1, 100);
+
+    const bookStage = new PopUpBookStage(scene, renderer, ep.pages || []);
+    const uiOverlay = new PopUpBookUI(cfg, words, isPortrait);
+
+    const lastPageEnd = ep.pages?.length ? Math.max(...ep.pages.map((p) => p.end || 0)) : 5;
+    const lastWordEnd = words.length ? Math.max(...words.map((w) => w[2] || 0)) + 0.5 : 0;
+    const voDur = window.VO_DURATION || 0;
+    const DUR = Math.max(ep.duration || 0, lastPageEnd, lastWordEnd, voDur, 3.0);
+
+    function seek(t) {
+      const tt = clamp(Number(t) || 0, 0, DUR);
+      const turn = evaluatePageTurn(ep.pages || [], tt);
+      const pg = ep.pages?.[turn.displayIdx] || { id: 'p0', start: 0, end: DUR };
+      const pgDur = Math.max(0.2, (pg.end || DUR) - (pg.start || 0));
+      const lt = clamp(tt - (pg.start || 0), 0, pgDur);
+      const frac = clamp(lt / pgDur, 0, 1);
+
+      bookStage.update(tt, turn);
+      uiOverlay.update(tt, pg, turn);
+
+      // Kamera sinematik lembut + sedikit naik (crane-up) saat halaman buku 3D sedang dibalik!
+      const cam = pg.camera || {};
+      const baseZ = cam.z ?? (isPortrait ? 13.8 : 9.8);
+      const baseY = cam.y ?? (isPortrait ? 3.55 : 2.95);
+      const lookY = cam.lookY ?? (isPortrait ? 1.40 : 1.38);
+      const zoomD = cam.zoomDelta ?? -0.55;
+      const panX = (cam.x ?? 0) + Math.sin(tt * 0.28) * 0.24;
+
+      const lift = turn.camLift || 0;
+      camera.position.set(
+        panX + lift * 0.45,
+        baseY + lift * 2.15 + Math.cos(tt * 0.35) * 0.04,
+        baseZ + zoomD * frac + lift * 1.45
+      );
+      camera.lookAt((cam.lookX ?? 0) * (1 - lift), lerp(lookY, 0.55, lift * 0.85), lerp(-0.35, 0.10, lift));
+
+      renderer.render(scene, camera);
+      return { t: tt, sceneId: pg.id || '', env: pg.mood || 'day', flipping: turn.active };
+    }
+
+    window.FILM = {
+      DUR,
+      FPS: cfg.fps || 60,
+      W,
+      H,
+      FORMAT: isPortrait ? '9x16' : '16x9',
+      seek,
+      getCues: () => collectAudioCues(ep),
+      getScenes: () => ep.pages || [],
+      getWebGLInfo: () => {
+        const gl = renderer.getContext();
+        return { ok: Boolean(gl && !gl.isContextLost()), width: W, height: H };
+      },
+    };
+
+    seek(0);
+    document.body.dataset.ready = '1';
+
+    if (!isClean) {
+      const btnPlay = document.getElementById('btn-play');
+      const rng = document.getElementById('rng-seek');
+      const lblT = document.getElementById('lbl-time');
+      const lblS = document.getElementById('lbl-scene');
+      rng.max = String(DUR);
+
+      let playing = false;
+      let curT = 0;
+      let lastTs = 0;
+      function syncHud(info) {
+        rng.value = String(curT);
+        lblT.textContent = `${curT.toFixed(2)}s / ${DUR.toFixed(2)}s`;
+        lblS.textContent = `${info.sceneId} (${info.env})`;
+      }
+      syncHud(seek(0));
+      rng.addEventListener('input', () => { curT = parseFloat(rng.value); syncHud(seek(curT)); });
+      btnPlay.addEventListener('click', () => {
+        playing = !playing;
+        btnPlay.textContent = playing ? '❚❚ Pause' : '▶ Play';
+        lastTs = performance.now();
+        if (playing) requestAnimationFrame(loop);
+      });
+      function loop(now) {
+        if (!playing) return;
+        const dt = (now - lastTs) / 1000;
+        lastTs = now;
+        curT = (curT + dt) % DUR;
+        syncHud(seek(curT));
+        requestAnimationFrame(loop);
+      }
+    }
+  </script>
+</body>
+</html>

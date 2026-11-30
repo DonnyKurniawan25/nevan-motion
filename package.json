@@ -1,8 +1,8 @@
 {
-  "name": "nevan-motion-3d-skill",
-  "version": "3.3.0",
+  "name": "nevan-motion",
+  "version": "4.0.0",
   "private": true,
-  "description": "Skill Google Antigravity untuk Produksi Video 3D Motion Graphic Explainer Otomatis (Dual Mode: Character 3D & Pure Motion Graphic, VO-First ElevenLabs v4, 60fps MP4 & ChatGPT Publish Kit)",
+  "description": "Multi-Skill Motion Graphic Studio untuk Google Antigravity — nevan-motion-3d (Dual-Mode 3D Chibi & Pure Motion Graphic) + nevan-popup-book (3D Pop-Up Storybook Diorama), VO-First ElevenLabs v4, 60fps MP4 & ChatGPT Publish Kit",
   "dependencies": {
     "puppeteer-core": "^24.0.0",
     "three": "^0.170.0"

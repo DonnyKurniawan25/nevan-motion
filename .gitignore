@@ -5,8 +5,10 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Local production episodes & media outputs (keep repository lightweight)
+# Local reference videos, demos, & production episodes (keep repository lightweight)
+motion/
 demo-episode/
+demo-popup-book/
 eps-01-video-3d-ai/
 motion.mp4
 *.mp4
