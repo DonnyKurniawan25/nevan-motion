@@ -21,16 +21,14 @@ Cukup buka repository ini di **Google Antigravity**, seluruh skill di bawah **ot
 
 ## ✨ Preview Hasil Render 60 FPS
 
-### 1. Skill `nevan-motion-3d` (Dual Mode: Pure Motion Graphic & 3D Voxel Chibi)
-| Mode `motion-only` (Pure Motion Graphic 3D) | Mode `character` (3D Voxel Chibi + UI) |
-| :---: | :---: |
-| ![Preview Pure Motion Graphic 3D](docs/preview-motion-only.jpg) | ![Preview Karakter 3D Voxel Chibi](docs/preview-character.jpg) |
+### 1. `nevan-motion-3d` *(Mode `motion-only` & Mode `character`)*
+<img src="docs/preview-motion-3d.jpg" alt="Preview nevan-motion-3d" width="520" />
 
-### 2. Skill `nevan-popup-book` (3D Pop-Up Paper Diorama Storybook)
-![Preview 3D Pop-Up Storybook](docs/preview-popup-book.jpg)
+### 2. `nevan-popup-book` *(3D Pop-Up Paper Diorama Storybook)*
+<img src="docs/preview-popup-book.jpg" alt="Preview nevan-popup-book" width="700" />
 
-### 3. Skill `nevan-noir-story` (2.5D Dark Folklore & Mystery Motion Comic)
-![Preview 2.5D Dark Folklore Motion Comic](docs/preview-noir-story.jpg)
+### 3. `nevan-noir-story` *(2.5D Dark Folklore & Mystery Motion Comic)*
+<img src="docs/preview-noir-story.jpg" alt="Preview nevan-noir-story" width="520" />
 
 ---
 
