@@ -1,0 +1,10 @@
+{
+  "name": "nevan-motion-3d-episode",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Proyek Episode Video 3D Motion Graphic Chibi Voxel — Nevan Motion 3D",
+  "dependencies": {
+    "puppeteer-core": "^24.0.0",
+    "three": "^0.170.0"
+  }
+}

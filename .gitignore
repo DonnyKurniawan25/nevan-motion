@@ -1,0 +1,18 @@
+# Dependencies & caches
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Local production episodes & media outputs (keep repository lightweight)
+demo-episode/
+eps-01-video-3d-ai/
+motion.mp4
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.m4a
+out/
