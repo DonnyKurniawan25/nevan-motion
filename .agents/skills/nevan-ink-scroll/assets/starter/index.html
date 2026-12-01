@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nevan Ink Scroll — 2.5D Sumi-e Ink Wash Storytelling</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #171614;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    canvas#stage {
+      display: block;
+      background: #E5DFCE;
+    }
+    #hud-bar {
+      position: fixed; left: 16px; bottom: 16px; z-index: 50;
+      display: none; gap: 10px; align-items: center;
+      padding: 8px 14px; border-radius: 10px;
+      background: rgba(23, 22, 20, 0.88); color: #f5f2ea;
+      border: 1px solid rgba(255,255,255,0.14); font-size: 13px;
+    }
+    #hud-bar button {
+      background: #b92725; color: #fff; border: none; border-radius: 6px;
+      padding: 5px 12px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body data-format="9x16">
+  <canvas id="stage"></canvas>
+  <div id="hud-bar">
+    <button id="btn-play">Play</button>
+    <input id="scrubber" type="range" min="0" max="10" step="0.01" value="0" style="width:220px" />
+    <span id="time-lbl">0.00s</span>
+  </div>
+
+  <script src="src/config.js"></script>
+  <script src="src/words.js"></script>
+  <script src="src/episode.js"></script>
+  <script src="engine/is-core.js"></script>
+  <script src="engine/is-art.js"></script>
+  <script src="engine/is-fx.js"></script>
+  <script src="engine/is-ui.js"></script>
+  <script>
+    (async function () {
+      const cfg = window.EPISODE_CONFIG || { format: '9x16', fps: 60 };
+      const ep = window.EPISODE || { duration: 15, scenes: [] };
+      const words = window.WORDS || [];
+
+      const fmt = document.body.dataset.format || cfg.format || '9x16';
+      const isHoriz = fmt === '16x9';
+      const W = cfg.width || (isHoriz ? 1920 : 1080);
+      const H = cfg.height || (isHoriz ? 1080 : 1920);
+      const DUR = ep.duration || cfg.duration || 15;
+      const FPS = cfg.fps || 60;
+
+      if (!ep.handle && cfg.handle) ep.handle = cfg.handle;
+      if (!ep.sealChar && cfg.sealChar) ep.sealChar = cfg.sealChar;
+
+      const canvas = document.getElementById('stage');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const params = new URLSearchParams(location.search);
+      const cleanMode = params.has('clean') || params.get('render') === '1';
+
+      function fitViewport() {
+        if (cleanMode) {
+          canvas.style.width = W + 'px';
+          canvas.style.height = H + 'px';
+          return;
+        }
+        const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+        canvas.style.width = Math.round(W * s) + 'px';
+        canvas.style.height = Math.round(H * s) + 'px';
+      }
+      fitViewport();
+      window.addEventListener('resize', fitViewport);
+
+      await window.ISFx.preloadAssets(ep);
+
+      function seek(t) {
+        const clampedT = Math.max(0, Math.min(DUR, Number(t) || 0));
+        const res = window.ISFx.renderStage(ctx, W, H, ep, clampedT);
+        window.ISUI.renderUI(ctx, W, H, ep, res.scene, words, clampedT);
+        return {
+          t: clampedT,
+          sceneId: res.scene ? (res.scene.id || 'scene') : 'none',
+          env: res.scene ? (res.scene.preset || res.scene.image || 'custom') : 'none',
+        };
+      }
+
+      window.setTime = seek;
+      window.FILM = {
+        DUR,
+        FPS,
+        W,
+        H,
+        FORMAT: fmt,
+        seek,
+        getScenes: () => (ep.scenes || []).map((s, i) => ({
+          id: s.id || ('scene_' + i),
+          start: s.start,
+          end: s.end,
+        })),
+        getCues: () => window.ISCore.collectSfxCues(ep),
+      };
+
+      const startT = parseFloat(params.get('t') || '0');
+      seek(startT);
+      document.body.dataset.ready = '1';
+      window.__STAGE_READY__ = true;
+
+      if (!cleanMode && params.get('controls') !== '0') {
+        const hud = document.getElementById('hud-bar');
+        const btn = document.getElementById('btn-play');
+        const scrub = document.getElementById('scrubber');
+        const lbl = document.getElementById('time-lbl');
+        hud.style.display = 'flex';
+        scrub.max = DUR;
+        scrub.value = startT;
+        lbl.textContent = startT.toFixed(2) + 's';
+
+        let playing = false, curT = startT, lastTs = 0;
+        btn.onclick = () => {
+          playing = !playing;
+          btn.textContent = playing ? 'Pause' : 'Play';
+          lastTs = performance.now();
+          if (playing) requestAnimationFrame(tick);
+        };
+        scrub.oninput = () => {
+          curT = parseFloat(scrub.value);
+          lbl.textContent = curT.toFixed(2) + 's';
+          seek(curT);
+        };
+        function tick(now) {
+          if (!playing) return;
+          const dt = Math.min(0.1, (now - lastTs) / 1000);
+          lastTs = now;
+          curT += dt;
+          if (curT > DUR) curT = 0;
+          scrub.value = curT;
+          lbl.textContent = curT.toFixed(2) + 's';
+          seek(curT);
+          requestAnimationFrame(tick);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
