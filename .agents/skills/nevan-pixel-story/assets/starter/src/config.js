@@ -1,7 +1,7 @@
 // Konfigurasi Episode — Nevan Pixel Story v1.0
 window.EPISODE_CONFIG = {
-  title: 'Kenapa Chat P Doang Bikin Stres?',
-  handle: '@nevanmotion',
+  title: "Sains Otak: Kenapa Ide Terbaik Muncul Saat Mandi?",
+  handle: "@nevanmotion",
   format: '9x16',
   fps: 60,
   audio: {
@@ -9,9 +9,9 @@ window.EPISODE_CONFIG = {
     bgmVolume: 0.22,
   },
   publish: {
-    topic: 'Psikologi di balik rasa cemas saat hanya menerima chat singkat tanpa konteks',
-    niche: 'Psikologi & Sains Relatable',
-    cta: 'Pernah digantungin chat kayak gini juga? Share ke orangnya biar sadar!',
-    tags: ['psikologi', 'faktaunik', 'pixelart', 'relatable', 'sains', 'overthinking'],
+    topic: 'Fenomena Shower Effect dan cara kerja Default Mode Network (DMN) otak saat santai',
+    niche: 'Sains Otak & Produktivitas Relatable',
+    cta: 'Ide terbaik kamu biasanya muncul pas lagi ngapain? Tulis di kolom komentar!',
+    tags: ['sainsotak', 'showereffect', 'faktaunik', 'pixelart', 'produktivitas', 'relatable'],
   },
 };

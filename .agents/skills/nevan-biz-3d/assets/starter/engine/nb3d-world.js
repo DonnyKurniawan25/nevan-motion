@@ -103,11 +103,12 @@ export function buildBizWorlds(scene, episode) {
   }
 
   // --- MAIN DYNAMIC BUILDING (Morphs 1-Story -> 2-Story + Cutaway Floorplan!) ---
+  const isCafe = cfg.shopTheme === 'cafe';
   const bldg = new THREE.Group();
   bldg.position.set(-1.2, 0, -1.8);
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf5f2eb, roughness: 0.80 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0xd95f43, roughness: 0.76 });
-  const creamWinMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.45 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: cfg.wallColor || (isCafe ? 0xfef7ea : 0xf5f2eb), roughness: 0.80 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: cfg.roofColor || (isCafe ? 0x7c2d12 : 0xd95f43), roughness: 0.76 });
+  const creamWinMat = new THREE.MeshStandardMaterial({ color: isCafe ? 0xfde68a : 0xfef3c7, roughness: 0.45 });
 
   // Ground Floor
   const floor1 = new THREE.Group();
@@ -199,29 +200,61 @@ export function buildBizWorlds(scene, episode) {
   roofMesh.castShadow = true;
   roofGroup.add(roofMesh);
 
-  const bldgSign = createSignBoard(cfg.buildingLabel || 'KOS PUTRA', { bg: '#0f172a', border: '#facc15', fontSize: 66, width: 3.3, height: 0.84 });
-  bldgSign.position.set(0, 0.42, 3.08);
+  const bldgSign = createSignBoard(cfg.buildingLabel || 'KOPI SUDUT', { bg: '#0f172a', border: '#facc15', fontSize: 66, width: 3.3, height: 0.84 });
+  bldgSign.position.set(0, 0.48, 3.28);
   roofGroup.add(bldgSign);
   bldg.add(roofGroup);
   town.add(bldg);
 
-  // --- ADJACENT KIOSK (e.g. LAUNDRY KOIN with spinning washers!) ---
+  // --- ADJACENT KIOSK (LAUNDRY KOIN or DRIVE THRU Cafe Booth!) ---
   const kiosk = new THREE.Group();
   kiosk.position.set(5.3, 0, -1.2);
-  const kBody = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.5, 3.8), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 }));
+  const kBody = new THREE.Mesh(
+    new THREE.BoxGeometry(4.0, 2.5, 3.8),
+    new THREE.MeshStandardMaterial({ color: isCafe ? 0xfdf3e7 : 0xf1f5f9, roughness: 0.8 })
+  );
   kBody.position.y = 1.25; kBody.castShadow = true; kBody.receiveShadow = true;
-  const kRoof = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.34, 4.4), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.6 }));
+  const kRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(4.4, 0.34, 4.4),
+    new THREE.MeshStandardMaterial({ color: cfg.kioskColor || (isCafe ? 0xd97706 : 0x10b981), roughness: 0.6 })
+  );
   kRoof.position.set(0, 2.65, 0.25); kRoof.castShadow = true;
-  const kSign = createSignBoard(cfg.kioskLabel || 'LAUNDRY KOIN', { bg: '#059669', border: '#a7f3d0', fontSize: 54, width: 3.5, height: 0.74 });
+  const kSign = createSignBoard(
+    cfg.kioskLabel || 'LAUNDRY KOIN',
+    isCafe
+      ? { bg: '#78350f', border: '#fde68a', fg: '#fef3c7', fontSize: 54, width: 3.5, height: 0.74 }
+      : { bg: '#059669', border: '#a7f3d0', fontSize: 54, width: 3.5, height: 0.74 }
+  );
   kSign.position.set(0, 2.68, 2.48);
   kiosk.add(kBody, kRoof, kSign);
   const kioskWashers = [];
-  for (let i = 0; i < 3; i++) {
-    const wm = createWashingMachine();
-    wm.position.set(-1.15 + i * 1.15, 0.05, 1.52);
-    wm.scale.setScalar(0.95);
-    kiosk.add(wm);
-    kioskWashers.push(wm);
+  if (isCafe) {
+    // Sleek Drive-Thru order window + glowing espresso ledge + giant takeaway coffee cup sculpture!
+    const winFrame = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.15, 0.16), new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.5 }));
+    winFrame.position.set(0, 1.52, 1.92);
+    const winGlass = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.92, 0.18), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.28, roughness: 0.2 }));
+    winGlass.position.set(0, 1.52, 1.93);
+    const ledge = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.14, 0.52), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 }));
+    ledge.position.set(0, 0.92, 2.08);
+    // Cute takeaway cups on ledge
+    [-0.75, 0.0, 0.75].forEach((cx) => {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.36, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+      cup.position.set(cx, 1.18, 2.12);
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.14, 12), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 }));
+      sleeve.position.set(cx, 1.16, 2.12);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.06, 12), new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.4 }));
+      lid.position.set(cx, 1.38, 2.12);
+      kiosk.add(cup, sleeve, lid);
+    });
+    kiosk.add(winFrame, winGlass, ledge);
+  } else {
+    for (let i = 0; i < 3; i++) {
+      const wm = createWashingMachine();
+      wm.position.set(-1.15 + i * 1.15, 0.05, 1.52);
+      wm.scale.setScalar(0.95);
+      kiosk.add(wm);
+      kioskWashers.push(wm);
+    }
   }
   town.add(kiosk);
 
@@ -269,9 +302,9 @@ export function buildBizWorlds(scene, episode) {
 
   const cheerGroup = new THREE.Group();
   const cheerChars = [
-    createClayCharacter({ shirtColor: 0xf472b6, capColor: 0xf8fafc, mood: 'cheer', holdLaundry: true, tag: '011', phase: 0.0 }),
-    createClayCharacter({ shirtColor: 0x1e293b, capColor: 0xef4444, mood: 'cheer', capBackwards: true, phase: 1.2 }),
-    createClayCharacter({ shirtColor: 0x8b5cf6, capColor: 0x22c55e, mood: 'cheer', phase: 2.4 }),
+    createClayCharacter({ shirtColor: isCafe ? 0x059669 : 0xf472b6, capColor: isCafe ? 0x78350f : 0xf8fafc, mood: 'cheer', holdLaundry: !isCafe, tag: '011', phase: 0.0 }),
+    createClayCharacter({ shirtColor: 0x1e293b, capColor: isCafe ? 0xd97706 : 0xef4444, mood: 'cheer', capBackwards: true, phase: 1.2 }),
+    createClayCharacter({ shirtColor: isCafe ? 0x92400e : 0x8b5cf6, capColor: 0xfef3c7, mood: 'cheer', phase: 2.4 }),
   ];
   cheerChars[0].position.set(-2.0, 0.05, 4.4);
   cheerChars[1].position.set(0.0, 0.05, 4.5);
@@ -296,7 +329,7 @@ export function buildBizWorlds(scene, episode) {
 
   const backWall = new THREE.Mesh(
     new THREE.BoxGeometry(16, 7.5, 0.3),
-    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88 })
+    new THREE.MeshStandardMaterial({ color: isCafe ? 0x43302b : 0x475569, roughness: 0.88 })
   );
   backWall.position.set(0, 3.75, -3.5);
   backWall.receiveShadow = true;
@@ -304,32 +337,81 @@ export function buildBizWorlds(scene, episode) {
 
   // Wooden reception counter
   const counter = new THREE.Group();
-  const cBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.35, 1.15), new THREE.MeshStandardMaterial({ color: 0x78553a, roughness: 0.86 }));
+  const cBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.35, 1.15), new THREE.MeshStandardMaterial({ color: isCafe ? 0x6b4226 : 0x78553a, roughness: 0.86 }));
   cBase.position.set(0, 0.68, 0);
   cBase.castShadow = true; cBase.receiveShadow = true;
-  const cTop2 = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.14, 1.35), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
+  const cTop2 = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.14, 1.35), new THREE.MeshStandardMaterial({ color: isCafe ? 0xfef3c7 : 0xf8fafc, roughness: 0.35 }));
   cTop2.position.set(0, 1.42, 0);
   cTop2.castShadow = true; cTop2.receiveShadow = true;
-  const cSign = createSignBoard(cfg.shopCounterLabel || 'LAUNDRY', { bg: '#ffffff', border: '#38bdf8', fg: '#1d4ed8', fontSize: 64, width: 2.3, height: 0.72 });
+  const cSign = createSignBoard(
+    cfg.shopCounterLabel || 'LAUNDRY',
+    isCafe
+      ? { bg: '#292524', border: '#fbbf24', fg: '#fef3c7', fontSize: 60, width: 2.6, height: 0.72 }
+      : { bg: '#ffffff', border: '#38bdf8', fg: '#1d4ed8', fontSize: 64, width: 2.3, height: 0.72 }
+  );
   cSign.position.set(0, 0.72, 0.56);
   counter.add(cBase, cTop2, cSign);
-  // Laundry stacks on counter
-  const st1 = createLaundryStack('012'); st1.position.set(-0.45, 1.50, 0.05);
-  const st2 = createLaundryStack(''); st2.position.set(1.25, 1.50, 0.08);
-  counter.add(st1, st2);
+
+  const shopWashers = [];
+  if (isCafe) {
+    // 3D Espresso Machine + Golden Croissant Display + Iced Coffee Cups on Barista Counter!
+    const espBody = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.92, 0.78), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.45 }));
+    espBody.position.set(-1.35, 1.95, -0.05); espBody.castShadow = true;
+    const espChrome = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.24, 0.82), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.75 }));
+    espChrome.position.set(-1.35, 2.28, 0.0);
+    // Warm pastry glass display case right side
+    const pastryGlass = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.65, 0.72), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.48, roughness: 0.1 }));
+    pastryGlass.position.set(1.65, 1.82, 0.05);
+    [-0.3, 0.25].forEach((px) => {
+      const crois = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 }));
+      crois.scale.set(1.35, 0.7, 0.9);
+      crois.position.set(1.65 + px, 1.62, 0.08);
+      counter.add(crois);
+    });
+    // Ready takeaway iced coffee cups in center
+    [-0.18, 0.34].forEach((cx) => {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.42, 12), new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.35 }));
+      cup.position.set(cx, 1.70, 0.24);
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 }));
+      sleeve.position.set(cx, 1.68, 0.24);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.65 }));
+      dome.position.set(cx, 1.91, 0.24);
+      const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.32, 8), new THREE.MeshStandardMaterial({ color: 0x059669 }));
+      straw.position.set(cx + 0.04, 2.02, 0.24); straw.rotation.z = -0.18;
+      counter.add(cup, sleeve, dome, straw);
+    });
+    counter.add(espBody, espChrome, pastryGlass);
+
+    // Warm roastery back wall shelves with glowing menu board & coffee bean jars!
+    const menuBoard = createSignBoard('MENU KOPI · ESPRESSO · AREN · CROISSANT', { bg: '#1c1917', border: '#d97706', fg: '#fde68a', fontSize: 38, width: 6.2, height: 1.05 });
+    menuBoard.position.set(0, 4.05, -3.28);
+    shop.add(menuBoard);
+    for (let s = 0; s < 2; s++) {
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.14, 0.65), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 }));
+      sh.position.set(0, 1.85 + s * 1.05, -3.05);
+      shop.add(sh);
+      for (let j = -2.4; j <= 2.4; j += 0.96) {
+        const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.52, 12), new THREE.MeshStandardMaterial({ color: (Math.round(j * 10) % 2 === 0) ? 0x92400e : 0x059669, roughness: 0.5 }));
+        jar.position.set(j, 2.18 + s * 1.05, -3.02);
+        shop.add(jar);
+      }
+    }
+  } else {
+    // Laundry stacks on counter + back row spinning washers
+    const st1 = createLaundryStack('012'); st1.position.set(-0.45, 1.50, 0.05);
+    const st2 = createLaundryStack(''); st2.position.set(1.25, 1.50, 0.08);
+    counter.add(st1, st2);
+    for (let i = 0; i < 3; i++) {
+      const wm = createWashingMachine();
+      wm.position.set(-2.2 + i * 1.4, 0, -2.5);
+      shop.add(wm);
+      shopWashers.push(wm);
+    }
+  }
   shop.add(counter);
 
-  // Back row spinning washers
-  const shopWashers = [];
-  for (let i = 0; i < 3; i++) {
-    const wm = createWashingMachine();
-    wm.position.set(-2.2 + i * 1.4, 0, -2.5);
-    shop.add(wm);
-    shopWashers.push(wm);
-  }
-
-  // Staff behind counter (red cap, smiling!) + Customer in front (blue cap, yellow shirt)
-  const staff = createClayCharacter({ shirtColor: 0x1e293b, capColor: 0xef4444, capBackwards: true, mood: 'happy', phase: 0.3 });
+  // Staff behind counter (emerald barista apron in cafe mode!) + Customer in front
+  const staff = createClayCharacter({ shirtColor: isCafe ? 0x065f46 : 0x1e293b, capColor: isCafe ? 0x92400e : 0xef4444, capBackwards: !isCafe, mood: 'happy', phase: 0.3 });
   staff.position.set(0.95, 0.38, -1.05);
   staff.scale.setScalar(1.15);
   staff.userData.opts.baseY = 0.38;

@@ -603,6 +603,410 @@ export const SCENE_ART = {
 
     drawInkGrain(ctx, w, h, 808);
   },
+
+  // 9. Mercusuar Karang Hitam 1884 — Tebing Karang, Ombak Gelap & Sorot Lentera Emas!
+  blackReefLighthouse(ctx, w, h) {
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+    sky.addColorStop(0, '#070e18');
+    sky.addColorStop(0.45, '#122436');
+    sky.addColorStop(1, '#223d4f');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+    // Awan badai bergaris komik + bulan sabit berkabut
+    ctx.fillStyle = 'rgba(20, 38, 54, 0.72)';
+    [[0.22, 0.24, 175, 42], [0.78, 0.19, 195, 46], [0.46, 0.34, 210, 40]].forEach(([cx, cy, rx, ry]) => {
+      ctx.beginPath(); ctx.ellipse(w * cx, h * cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    const mHalo = ctx.createRadialGradient(w * 0.24, h * 0.21, 14, w * 0.24, h * 0.21, 160);
+    mHalo.addColorStop(0, 'rgba(226, 240, 250, 0.42)');
+    mHalo.addColorStop(1, 'rgba(226, 240, 250, 0)');
+    ctx.fillStyle = mHalo; ctx.beginPath(); ctx.arc(w * 0.24, h * 0.21, 160, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e5f0f7';
+    ctx.beginPath(); ctx.arc(w * 0.24, h * 0.21, 38, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0e1d2c';
+    ctx.beginPath(); ctx.arc(w * 0.265, h * 0.20, 33, 0, Math.PI * 2); ctx.fill();
+
+    // Lautan malam berombak dengan kilau perak bulan
+    const seaY = h * 0.62;
+    const sea = ctx.createLinearGradient(0, seaY, 0, h);
+    sea.addColorStop(0, '#132635');
+    sea.addColorStop(0.5, '#0b1823');
+    sea.addColorStop(1, '#060d14');
+    ctx.fillStyle = sea; ctx.fillRect(0, seaY, w, h - seaY);
+    for (let i = 0; i < 16; i++) {
+      const yy = seaY + 18 + i * ((h - seaY) / 16);
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(155, 200, 224, 0.20)' : 'rgba(6, 12, 18, 0.65)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, yy);
+      for (let x = 0; x <= w; x += 90) {
+        ctx.quadraticCurveTo(x + 45, yy - 10 - (i % 3) * 4, x + 90, yy);
+      }
+      ctx.stroke();
+    }
+
+    // Sorot berkas cahaya mercusuar raksasa membelah kabut ke kiri-atas!
+    const lx = w * 0.63, ly = h * 0.315;
+    const beam = ctx.createLinearGradient(lx, ly, w * 0.02, h * 0.14);
+    beam.addColorStop(0, 'rgba(255, 232, 138, 0.72)');
+    beam.addColorStop(0.45, 'rgba(250, 204, 88, 0.24)');
+    beam.addColorStop(1, 'rgba(250, 204, 88, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly - 16);
+    ctx.lineTo(0, h * 0.08);
+    ctx.lineTo(0, h * 0.36);
+    ctx.lineTo(lx, ly + 18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sorot balik lebih halus ke kanan
+    const beamR = ctx.createLinearGradient(lx, ly, w, h * 0.25);
+    beamR.addColorStop(0, 'rgba(255, 232, 138, 0.45)');
+    beamR.addColorStop(1, 'rgba(255, 232, 138, 0)');
+    ctx.fillStyle = beamR;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly - 12); ctx.lineTo(w, h * 0.18); ctx.lineTo(w, h * 0.34); ctx.lineTo(lx, ly + 12);
+    ctx.closePath(); ctx.fill();
+
+    // Tebing karang hitam tajam di kanan-tengah
+    ctx.beginPath();
+    ctx.moveTo(w * 0.32, h);
+    ctx.lineTo(w * 0.40, h * 0.78);
+    ctx.lineTo(w * 0.48, h * 0.65);
+    ctx.lineTo(w * 0.56, h * 0.60);
+    ctx.lineTo(w * 0.78, h * 0.60);
+    ctx.lineTo(w * 0.92, h * 0.66);
+    ctx.lineTo(w, h * 0.72);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    strokeFill(ctx, '#111a22', 6);
+    // Sorot tepi karang kena cahaya bulan
+    ctx.beginPath();
+    ctx.moveTo(w * 0.41, h * 0.78); ctx.lineTo(w * 0.49, h * 0.66); ctx.lineTo(w * 0.57, h * 0.61);
+    ctx.lineTo(w * 0.52, h * 0.85); ctx.closePath();
+    ctx.fillStyle = '#1e2f3d'; ctx.fill();
+
+    // Menara Mercusuar Batu Tua (bergaris krem-merah marun gelap khas maritim 1884)
+    const tx = lx, topY = h * 0.34, botY = h * 0.615;
+    ctx.beginPath();
+    ctx.moveTo(tx - 38, topY); ctx.lineTo(tx + 38, topY);
+    ctx.lineTo(tx + 66, botY); ctx.lineTo(tx - 66, botY);
+    ctx.closePath();
+    strokeFill(ctx, '#b8b09c', 5.5);
+
+    // Strip merah marun & bayangan sisi kanan
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#6e2624';
+    ctx.fillRect(tx - 80, topY + (botY - topY) * 0.18, 160, (botY - topY) * 0.22);
+    ctx.fillRect(tx - 80, topY + (botY - topY) * 0.58, 160, (botY - topY) * 0.22);
+    // Shading sisi kanan menara
+    ctx.fillStyle = 'rgba(10, 16, 22, 0.46)';
+    ctx.fillRect(tx + 8, topY, 90, botY - topY + 20);
+    ctx.restore();
+    // Garis ulang kontur menara
+    ctx.beginPath();
+    ctx.moveTo(tx - 38, topY); ctx.lineTo(tx + 38, topY);
+    ctx.lineTo(tx + 66, botY); ctx.lineTo(tx - 66, botY);
+    ctx.closePath();
+    strokeFill(ctx, null, 5.5);
+
+    // Jendela kecil menyala pada tubuh menara
+    [0.42, 0.52].forEach((fy) => {
+      ctx.beginPath(); ctx.rect(tx - 14, h * fy, 16, 24); strokeFill(ctx, '#f8cc68', 3);
+    });
+
+    // Balkon besi & Kubah Kaca Lentera menyala terang!
+    ctx.beginPath(); ctx.roundRect(tx - 54, topY - 12, 108, 16, 4); strokeFill(ctx, '#1b2733', 4.5);
+    ctx.beginPath(); ctx.rect(tx - 32, topY - 64, 64, 52); strokeFill(ctx, '#fde68a', 4.5);
+    // Kubah puncak mercusuar + penangkal petir
+    ctx.beginPath();
+    ctx.arc(tx, topY - 64, 34, Math.PI, 0);
+    ctx.closePath();
+    strokeFill(ctx, '#263442', 4.5);
+    ctx.strokeStyle = INK; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(tx, topY - 98); ctx.lineTo(tx, topY - 124); ctx.stroke();
+
+    // Halo lentera puncak
+    const lh = ctx.createRadialGradient(tx, ly, 8, tx, ly, 165);
+    lh.addColorStop(0, 'rgba(255, 249, 196, 0.92)');
+    lh.addColorStop(0.32, 'rgba(250, 204, 72, 0.44)');
+    lh.addColorStop(1, 'rgba(250, 180, 40, 0)');
+    ctx.fillStyle = lh; ctx.beginPath(); ctx.arc(tx, ly, 165, 0, Math.PI * 2); ctx.fill();
+
+    // Rumah jaga tua kecil di samping mercusuar
+    ctx.beginPath(); ctx.rect(tx + 54, botY - 54, 110, 60); strokeFill(ctx, '#2b3238', 4.5);
+    ctx.beginPath();
+    ctx.moveTo(tx + 44, botY - 50); ctx.lineTo(tx + 108, botY - 94); ctx.lineTo(tx + 174, botY - 50);
+    ctx.closePath(); strokeFill(ctx, '#472824', 4.5);
+    ctx.beginPath(); ctx.rect(tx + 96, botY - 34, 24, 28); strokeFill(ctx, '#facc15', 3);
+
+    // Cipratan buih ombak menghantam karang bawah!
+    ctx.fillStyle = 'rgba(215, 236, 248, 0.55)';
+    [[0.36, 0.81, 46, 18], [0.43, 0.77, 38, 16], [0.28, 0.85, 58, 14]].forEach(([fx, fy, rx, ry]) => {
+      ctx.beginPath(); ctx.ellipse(w * fx, h * fy, rx, ry, -0.15, 0, Math.PI * 2); ctx.fill();
+    });
+
+    drawInkGrain(ctx, w, h, 909);
+  },
+
+  // 10. Ruang Lentera Puncak Mercusuar — Prisma Fresnel Menyala Sendiri & Buku Catatan 1884
+  lanternTowerRoom(ctx, w, h) {
+    ctx.fillStyle = '#09111a'; ctx.fillRect(0, 0, w, h);
+
+    // Jendela kaca melengkung tinggi menghadap badai samudra di belakang
+    const winTop = h * 0.16, winBot = h * 0.62;
+    const sky = ctx.createLinearGradient(0, winTop, 0, winBot);
+    sky.addColorStop(0, '#0d1e2e');
+    sky.addColorStop(0.65, '#1d394f');
+    sky.addColorStop(1, '#284a5e');
+    ctx.fillStyle = sky; ctx.fillRect(w * 0.08, winTop, w * 0.84, winBot - winTop);
+
+    // Kilat samar di balik jendela kaca badai
+    ctx.strokeStyle = 'rgba(220, 242, 255, 0.55)'; ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.22, winTop + 18); ctx.lineTo(w * 0.19, winTop + 120);
+    ctx.lineTo(w * 0.24, winTop + 160); ctx.lineTo(w * 0.20, winTop + 265);
+    ctx.stroke();
+
+    // Kisi-kisi jendela besi lengkung khas kubah mercusuar
+    ctx.strokeStyle = '#0d151d'; ctx.lineWidth = 10;
+    for (let i = 0; i <= 5; i++) {
+      const x = lerp(w * 0.08, w * 0.92, i / 5);
+      ctx.beginPath(); ctx.moveTo(x, winTop); ctx.lineTo(x, winBot); ctx.stroke();
+    }
+    ctx.lineWidth = 8;
+    [0.30, 0.46, 0.62].forEach((fy) => {
+      ctx.beginPath(); ctx.moveTo(w * 0.08, h * fy); ctx.lineTo(w * 0.92, h * fy); ctx.stroke();
+    });
+
+    // Dinding batu bawah ruang puncak + lantai kayu gelap
+    ctx.beginPath(); ctx.rect(0, winBot, w, h - winBot); strokeFill(ctx, '#16212b', 5);
+    drawWoodenPlanksFloor(ctx, w, h, h * 0.72, 0.5);
+
+    // Pedestal besi cor & Lentera Prisma Fresnel Raksasa menyala sendiri di tengah!
+    const cx = w * 0.50, cy = h * 0.42;
+    const glow = ctx.createRadialGradient(cx, cy, 18, cx, cy, w * 0.46);
+    glow.addColorStop(0, 'rgba(255, 248, 196, 0.95)');
+    glow.addColorStop(0.28, 'rgba(250, 198, 72, 0.52)');
+    glow.addColorStop(0.62, 'rgba(234, 138, 30, 0.16)');
+    glow.addColorStop(1, 'rgba(234, 138, 30, 0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, w * 0.46, 0, Math.PI * 2); ctx.fill();
+
+    // Sinar menyilang dari prisma Fresnel
+    ctx.fillStyle = 'rgba(255, 232, 140, 0.18)';
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(0, h * 0.25); ctx.lineTo(0, h * 0.55); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(w, h * 0.26); ctx.lineTo(w, h * 0.56); ctx.closePath(); ctx.fill();
+
+    // Tiang pedestal kuningan-besi
+    ctx.beginPath();
+    ctx.moveTo(cx - 56, h * 0.74); ctx.lineTo(cx - 34, cy + 88);
+    ctx.lineTo(cx + 34, cy + 88); ctx.lineTo(cx + 56, h * 0.74);
+    ctx.closePath(); strokeFill(ctx, '#24303b', 5);
+
+    // Kaca Prisma Fresnel berlapis cincin emas!
+    ctx.beginPath(); ctx.roundRect(cx - 72, cy - 92, 144, 184, 34); strokeFill(ctx, '#fef08a', 5.5);
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 4;
+    for (let r = 22; r <= 62; r += 18) {
+      ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 1.15, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+    // Tutup tembaga atas & bawah prisma
+    ctx.beginPath(); ctx.roundRect(cx - 82, cy - 106, 164, 24, 8); strokeFill(ctx, '#5c4223', 4.5);
+    ctx.beginPath(); ctx.roundRect(cx - 82, cy + 82, 164, 24, 8); strokeFill(ctx, '#5c4223', 4.5);
+
+    // Meja kayu penjaga di kanan-bawah dengan buku log tua terbuka ("1884") & lampu minyak
+    ctx.beginPath();
+    ctx.moveTo(w * 0.42, h * 0.79); ctx.lineTo(w * 0.96, h * 0.76);
+    ctx.lineTo(w, h * 0.94); ctx.lineTo(w * 0.36, h * 0.94);
+    ctx.closePath(); strokeFill(ctx, '#2e2219', 5);
+    // Buku log terbuka
+    ctx.beginPath();
+    ctx.moveTo(w * 0.50, h * 0.80); ctx.lineTo(w * 0.73, h * 0.79);
+    ctx.lineTo(w * 0.77, h * 0.88); ctx.lineTo(w * 0.53, h * 0.89);
+    ctx.closePath(); strokeFill(ctx, '#dfd2b5', 3.5);
+    ctx.strokeStyle = '#6b5740'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(w * 0.62, h * 0.795); ctx.lineTo(w * 0.65, h * 0.885); ctx.stroke();
+    drawOilLamp(ctx, w * 0.82, h * 0.73, 0.88);
+
+    drawInkGrain(ctx, w, h, 910);
+  },
+
+  // 11. Kapal Layar Kuno Misterius Menembus Kabut Samudra
+  ghostSchooner(ctx, w, h) {
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+    sky.addColorStop(0, '#071019');
+    sky.addColorStop(0.55, '#172d3d');
+    sky.addColorStop(1, '#365668');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+    // Bulan purnama pucat tersaput awan kabut di belakang layar
+    const moon = ctx.createRadialGradient(w * 0.54, h * 0.34, 18, w * 0.54, h * 0.34, 240);
+    moon.addColorStop(0, 'rgba(225, 242, 250, 0.55)');
+    moon.addColorStop(0.45, 'rgba(155, 198, 218, 0.18)');
+    moon.addColorStop(1, 'rgba(155, 198, 218, 0)');
+    ctx.fillStyle = moon; ctx.beginPath(); ctx.arc(w * 0.54, h * 0.34, 240, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dcecf5';
+    ctx.beginPath(); ctx.arc(w * 0.54, h * 0.34, 54, 0, Math.PI * 2); ctx.fill();
+
+    // Siluet tebing jauh + titik cahaya mercusuar di kejauhan kiri
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.60); ctx.lineTo(w * 0.14, h * 0.52); ctx.lineTo(w * 0.24, h * 0.60);
+    ctx.closePath(); ctx.fillStyle = '#12212c'; ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(w * 0.14, h * 0.49, 6, 0, Math.PI * 2); ctx.fill();
+
+    // Kapal Layar Kuno 3 Tiang Megah di tengah samudra berkabut!
+    const bx = w * 0.50, by = h * 0.64;
+    // Tiang-tiang layar
+    ctx.strokeStyle = '#0d141b'; ctx.lineWidth = 9;
+    [[-135, -240], [0, -320], [130, -255]].forEach(([dx, topH]) => {
+      ctx.beginPath(); ctx.moveTo(bx + dx, by + 10); ctx.lineTo(bx + dx - 8, by + topH); ctx.stroke();
+    });
+    // Tali temali & bowsprit depan
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(bx - 210, by - 20); ctx.lineTo(bx - 310, by - 78); ctx.stroke();
+    ctx.strokeStyle = 'rgba(12, 20, 28, 0.72)';
+    [[-135, -230, 0, -310], [0, -310, 130, -245], [-135, -230, -295, -72]].forEach(([x1, y1, x2, y2]) => {
+      ctx.beginPath(); ctx.moveTo(bx + x1, by + y1); ctx.lineTo(bx + x2, by + y2); ctx.stroke();
+    });
+
+    // Layar-layar kuno usang berkibar dalam angin malam
+    const drawSail = (x, y, sw, sh) => {
+      ctx.beginPath();
+      ctx.moveTo(x - sw * 0.45, y);
+      ctx.lineTo(x + sw * 0.45, y);
+      ctx.quadraticCurveTo(x + sw * 0.65, y + sh * 0.52, x + sw * 0.42, y + sh);
+      ctx.lineTo(x + sw * 0.14, y + sh - 12);
+      ctx.lineTo(x - sw * 0.12, y + sh + 6);
+      ctx.lineTo(x - sw * 0.48, y + sh - 6);
+      ctx.quadraticCurveTo(x - sw * 0.25, y + sh * 0.48, x - sw * 0.45, y);
+      ctx.closePath();
+      strokeFill(ctx, 'rgba(182, 204, 214, 0.76)', 4);
+    };
+    drawSail(bx - 135, by - 210, 118, 125);
+    drawSail(bx, by - 290, 152, 135);
+    drawSail(bx, by - 145, 175, 118);
+    drawSail(bx + 128, by - 220, 122, 130);
+
+    // Lambung kapal kayu kuno + lentera buritan kuning hangat!
+    ctx.beginPath();
+    ctx.moveTo(bx - 228, by - 16);
+    ctx.lineTo(bx - 155, by + 6);
+    ctx.lineTo(bx + 165, by + 6);
+    ctx.lineTo(bx + 235, by - 36);
+    ctx.lineTo(bx + 195, by + 64);
+    ctx.lineTo(bx - 185, by + 64);
+    ctx.closePath();
+    strokeFill(ctx, '#141d24', 5.5);
+
+    // Jendela kabin & lentera buritan kapal berkilau
+    const sl = ctx.createRadialGradient(bx + 218, by - 34, 4, bx + 218, by - 34, 85);
+    sl.addColorStop(0, 'rgba(255, 224, 120, 0.90)');
+    sl.addColorStop(1, 'rgba(255, 180, 60, 0)');
+    ctx.fillStyle = sl; ctx.beginPath(); ctx.arc(bx + 218, by - 34, 85, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(bx + 218, by - 34, 9, 0, Math.PI * 2); ctx.fill();
+    [135, 162, 188].forEach((dx) => {
+      ctx.fillStyle = '#f5b84c';
+      ctx.fillRect(bx + dx, by + 12, 14, 16);
+    });
+
+    // Laut bergelombang + kabut tebal di pangkal lambung kapal
+    const seaGrad = ctx.createLinearGradient(0, by + 35, 0, h);
+    seaGrad.addColorStop(0, 'rgba(22, 42, 56, 0.88)');
+    seaGrad.addColorStop(0.5, '#0d1b26');
+    seaGrad.addColorStop(1, '#060c12');
+    ctx.fillStyle = seaGrad; ctx.fillRect(0, by + 38, w, h - (by + 38));
+    // Pita kabut laut melintang
+    const mist = ctx.createLinearGradient(0, by + 10, 0, by + 140);
+    mist.addColorStop(0, 'rgba(175, 208, 224, 0)');
+    mist.addColorStop(0.45, 'rgba(175, 208, 224, 0.34)');
+    mist.addColorStop(1, 'rgba(175, 208, 224, 0)');
+    ctx.fillStyle = mist; ctx.fillRect(0, by + 10, w, 130);
+
+    // Gelombang ombak foreground gelap dramatis
+    for (let i = 0; i < 6; i++) {
+      const yy = by + 76 + i * 76;
+      ctx.beginPath();
+      ctx.moveTo(0, yy);
+      for (let x = 0; x <= w; x += 140) {
+        ctx.quadraticCurveTo(x + 70, yy - 24, x + 140, yy);
+      }
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
+      ctx.fillStyle = i % 2 === 0 ? '#0e1d29' : '#09141d';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(165, 210, 232, 0.22)'; ctx.lineWidth = 3; ctx.stroke();
+    }
+
+    drawInkGrain(ctx, w, h, 911);
+  },
+
+  // 12. Lonceng Dermaga Tua & Kompas Kuningan Retak di Bawah Kabut
+  dockBellCompass(ctx, w, h) {
+    const bg = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+    bg.addColorStop(0, '#0a141e');
+    bg.addColorStop(0.55, '#193040');
+    bg.addColorStop(1, '#2b4757');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+    // Siluet bayangan kapal samar menghilang di cakrawala kabut
+    ctx.fillStyle = 'rgba(16, 30, 42, 0.45)';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.56, h * 0.48); ctx.lineTo(w * 0.78, h * 0.48);
+    ctx.lineTo(w * 0.74, h * 0.52); ctx.lineTo(w * 0.60, h * 0.52);
+    ctx.closePath(); ctx.fill();
+    ctx.fillRect(w * 0.66, h * 0.34, 5, h * 0.14);
+
+    // Dermaga kayu papan basah perspektif bawah
+    const deckY = h * 0.60;
+    drawWoodenPlanksFloor(ctx, w, h, deckY, 0.52);
+
+    // Tiang gantung lonceng dermaga dari kayu tua di sisi kiri!
+    ctx.beginPath(); ctx.rect(w * 0.08, h * 0.22, 34, h * 0.50); strokeFill(ctx, '#261e18', 5);
+    ctx.beginPath(); ctx.rect(w * 0.06, h * 0.24, w * 0.38, 28); strokeFill(ctx, '#30251d', 5);
+    // Tali & Lonceng Perunggu Tua yang Berbunyi!
+    const bellX = w * 0.33, bellY = h * 0.42;
+    ctx.strokeStyle = '#9e855c'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(bellX, h * 0.27); ctx.lineTo(bellX, bellY - 62); ctx.stroke();
+    // Ring gelombang bunyi lonceng samar
+    ctx.strokeStyle = 'rgba(250, 212, 102, 0.36)'; ctx.lineWidth = 4;
+    [95, 138, 180].forEach((r) => {
+      ctx.beginPath(); ctx.arc(bellX, bellY + 12, r, -0.5, 0.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bellX, bellY + 12, r, Math.PI - 0.9, Math.PI + 0.5); ctx.stroke();
+    });
+    // Tubuh lonceng perunggu
+    ctx.beginPath();
+    ctx.moveTo(bellX - 30, bellY - 58);
+    ctx.quadraticCurveTo(bellX - 58, bellY + 15, bellX - 78, bellY + 52);
+    ctx.lineTo(bellX + 78, bellY + 52);
+    ctx.quadraticCurveTo(bellX + 58, bellY + 15, bellX + 30, bellY - 58);
+    ctx.closePath();
+    strokeFill(ctx, '#9c7838', 5.5);
+    ctx.beginPath(); ctx.ellipse(bellX, bellY + 52, 78, 18, 0, 0, Math.PI * 2); strokeFill(ctx, '#5c4520', 4.5);
+    ctx.beginPath(); ctx.arc(bellX, bellY + 62, 16, 0, Math.PI * 2); strokeFill(ctx, '#d4af5a', 4);
+
+    // Tonggak kayu kanan + lampu minyak menyala hangat
+    ctx.beginPath(); ctx.roundRect(w * 0.72, h * 0.54, 126, 220, 14); strokeFill(ctx, '#292019', 5);
+    drawOilLamp(ctx, w * 0.78, h * 0.49, 1.05);
+
+    // Kompas maritim kuningan antik close-up di lantai dermaga kiri-bawah!
+    const cx = w * 0.36, cy = h * 0.76;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 132, 92, -0.08, 0, Math.PI * 2); strokeFill(ctx, '#8c692c', 5.5);
+    ctx.beginPath(); ctx.ellipse(cx, cy - 8, 108, 72, -0.08, 0, Math.PI * 2); strokeFill(ctx, '#e6dcc5', 4);
+    // Jarum kompas merah-hitam
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, cy - 8); ctx.lineTo(cx + 68, cy - 34); ctx.lineTo(cx + 12, cy - 8);
+    ctx.closePath(); strokeFill(ctx, '#b91c1c', 2.5);
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, cy - 8); ctx.lineTo(cx - 68, cy + 18); ctx.lineTo(cx + 12, cy - 8);
+    ctx.closePath(); strokeFill(ctx, '#1e293b', 2.5);
+    ctx.beginPath(); ctx.arc(cx, cy - 8, 10, 0, Math.PI * 2); strokeFill(ctx, '#d4af5a', 3);
+
+    drawInkGrain(ctx, w, h, 912);
+  },
 };
 
 /* ============================================================================

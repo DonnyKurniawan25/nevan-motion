@@ -787,11 +787,66 @@ const ARTWORK = {
     ctx.closePath();
     ctx.fill();
   },
+
+  // 20. Gunung Berapi Meletus (Tambora / Krakatau) + Awan Abu & Lava Menyala!
+  volcano(ctx, w, h, o = {}) {
+    // Kepulan awan abu dramatis di atas kawah (terjaga rapi di dalam kanvas tanpa terpotong atas)
+    const plumes = [
+      [0.50, 0.28, 0.14], [0.38, 0.32, 0.11], [0.62, 0.31, 0.12],
+      [0.44, 0.21, 0.11], [0.56, 0.20, 0.105], [0.50, 0.38, 0.10],
+    ];
+    plumes.forEach(([px, py, pr], i) => {
+      ctx.fillStyle = i % 2 === 0 ? '#475569' : '#334155';
+      ctx.beginPath();
+      ctx.arc(w * px, h * py, w * pr, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // Kilau oranye di bawah kepulan abu
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.arc(w * 0.50, h * 0.36, w * 0.085, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tubuh gunung vulkanik kerucut tegas
+    ctx.fillStyle = o.color || '#3f3632';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.06, h * 0.96);
+    ctx.lineTo(w * 0.40, h * 0.38);
+    ctx.lineTo(w * 0.60, h * 0.38);
+    ctx.lineTo(w * 0.94, h * 0.96);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sisi bayangan kanan gunung
+    ctx.fillStyle = '#29221f';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.50, h * 0.38);
+    ctx.lineTo(w * 0.60, h * 0.38);
+    ctx.lineTo(w * 0.94, h * 0.96);
+    ctx.lineTo(w * 0.54, h * 0.96);
+    ctx.closePath();
+    ctx.fill();
+
+    // Kawah & aliran lava menyala emas-merah
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.41, h * 0.38);
+    ctx.lineTo(w * 0.59, h * 0.38);
+    ctx.lineTo(w * 0.54, h * 0.58);
+    ctx.lineTo(w * 0.49, h * 0.49);
+    ctx.lineTo(w * 0.44, h * 0.64);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(w * 0.43, h * 0.37, w * 0.14, h * 0.04);
+  },
 };
 
 const DEFAULT_DIMS = {
   hills: [900, 340],
   mountain: [900, 420],
+  volcano: [760, 560],
   bush: [360, 180],
   palmTree: [440, 520],
   pineTree: [320, 480],

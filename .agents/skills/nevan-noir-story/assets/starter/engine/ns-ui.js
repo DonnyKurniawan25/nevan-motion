@@ -23,7 +23,7 @@ export function buildNoirCaptionGroups(words, maxWords = 2) {
   let chars = 0;
   for (let i = 0; i < words.length; i++) {
     const [rawTok, rawSt, rawEn] = words[i];
-    const tok = String(rawTok || '').replace(/[,.;:]+$/, '');
+    const tok = String(rawTok || '').replace(/^\uFEFF/, '').replace(/[,.;:]+$/, '');
     if (!tok) continue;
     const st = Number(rawSt || 0);
     const en = Number(rawEn || st + 0.16);

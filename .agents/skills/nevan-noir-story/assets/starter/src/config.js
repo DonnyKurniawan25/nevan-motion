@@ -2,11 +2,11 @@
 'use strict';
 
 window.EPISODE_CONFIG = {
-  title: 'Mitos Nusantara & Kisah Misteri',
+  title: "Misteri Mercusuar Karang Hitam (1884)",
   format: '9x16', // '9x16' (Reels / TikTok / Shorts) | '16x9' (YouTube)
   fps: 60,
   brand: {
-    handle: '@nevanmotion',
+    handle: "@nevanmotion",
     showWatermark: true,
   },
   caption: {
@@ -15,7 +15,7 @@ window.EPISODE_CONFIG = {
     highlightColor: '#facc15',
   },
   audio: {
-    bgmMood: 'folklore',
+    bgmMood: 'mystery',
     bgmVolume: 0.24,
   },
 };

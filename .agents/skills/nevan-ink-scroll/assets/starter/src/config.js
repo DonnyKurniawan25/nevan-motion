@@ -1,8 +1,8 @@
 // Konfigurasi Episode — Nevan Ink Scroll v1.0
 window.EPISODE_CONFIG = {
-  title: 'Pantangan Hutan: Legenda Hantu Pemburu',
-  handle: '@nevanmotion',
-  sealChar: 'N',
+  title: "Kisah Keris Empu Gandring: Kutukan 7 Raja Singasari (1222)",
+  handle: "@nevanmotion",
+  sealChar: "N",
   format: '9x16',
   fps: 60,
   audio: {
@@ -10,9 +10,9 @@ window.EPISODE_CONFIG = {
     bgmVolume: 0.24,
   },
   publish: {
-    topic: 'Legenda Melayu & Kalimantan tentang Hantu Pemburu yang dikutuk menatap langit selamanya',
-    niche: 'Legenda Nusantara, Mitos & Sejarah Tradisional',
-    cta: 'Pernah dengar pantangan hutan yang mirip di daerahmu? Tulis di kolom komentar!',
-    tags: ['mitosnusantara', 'hantupemburu', 'ceritarakyat', 'sejarah', 'sumie', 'kalimantan'],
+    topic: 'Kisah sejarah klasik Nusantara 1222 tentang Keris Empu Gandring dan kutukan 7 raja Singasari',
+    niche: 'Sejarah Nusantara, Legenda Kerajaan & Budaya Klasik',
+    cta: 'Menurutmu pelajaran terbesar apa dari kisah Keris Empu Gandring? Tulis di kolom komentar!',
+    tags: ['sejarahnusantara', 'empugandring', 'singasari', 'sumie', 'kisahklasik', 'budayajawa'],
   },
 };
