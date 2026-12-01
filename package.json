@@ -1,8 +1,8 @@
 {
   "name": "nevan-motion",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "private": true,
-  "description": "Multi-Skill Motion Graphic Studio untuk Google Antigravity — 5 Skill Resmi: nevan-motion-3d, nevan-popup-book, nevan-noir-story, nevan-pixel-story, & nevan-ink-scroll (VO-First ElevenLabs v4, 60fps MP4 & ChatGPT Publish Kit)",
+  "description": "Multi-Skill Motion Graphic Studio untuk Google Antigravity — 6 Skill Resmi: nevan-motion-3d, nevan-popup-book, nevan-noir-story, nevan-pixel-story, nevan-ink-scroll, & nevan-biz-3d (VO-First ElevenLabs v4, 60fps MP4 & ChatGPT Publish Kit)",
   "dependencies": {
     "puppeteer-core": "^24.0.0",
     "three": "^0.170.0"

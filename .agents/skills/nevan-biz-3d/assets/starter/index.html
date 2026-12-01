@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nevan Biz 3D — 3D Business Simulation & Miniature Diorama Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    #stage-wrap { position: relative; overflow: hidden; }
+    #stage-wrap canvas { position: absolute; inset: 0; display: block; }
+    #hud-bar {
+      position: fixed; left: 16px; bottom: 16px; z-index: 50;
+      display: none; gap: 10px; align-items: center;
+      padding: 8px 14px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.88); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.14); font-size: 13px;
+    }
+    #hud-bar button {
+      background: #22c55e; color: #052e16; border: none; border-radius: 6px;
+      padding: 5px 12px; font-weight: 800; cursor: pointer;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body data-format="9x16">
+  <div id="stage-wrap">
+    <canvas id="gl-canvas"></canvas>
+    <canvas id="ui-canvas"></canvas>
+  </div>
+  <div id="hud-bar">
+    <button id="btn-play">Play</button>
+    <input id="scrubber" type="range" min="0" max="10" step="0.01" value="0" style="width:220px" />
+    <span id="time-lbl">0.00s</span>
+  </div>
+
+  <script src="src/config.js"></script>
+  <script src="src/words.js"></script>
+  <script src="src/episode.js"></script>
+  <script src="engine/nb3d-core.js"></script>
+  <script src="engine/nb3d-ui.js"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { buildBizWorlds, updateBizWorlds } from './engine/nb3d-world.js';
+
+    const cfg = window.EPISODE_CONFIG || { format: '9x16', fps: 60 };
+    const ep = window.EPISODE || { duration: 15, scenes: [] };
+    const words = window.WORDS || [];
+
+    const fmt = document.body.dataset.format || cfg.format || '9x16';
+    const isHoriz = fmt === '16x9';
+    const W = cfg.width || (isHoriz ? 1920 : 1080);
+    const H = cfg.height || (isHoriz ? 1080 : 1920);
+    const DUR = ep.duration || cfg.duration || 15;
+    const FPS = cfg.fps || 60;
+    if (!ep.handle && cfg.handle) ep.handle = cfg.handle;
+
+    const wrap = document.getElementById('stage-wrap');
+    const glCanvas = document.getElementById('gl-canvas');
+    const uiCanvas = document.getElementById('ui-canvas');
+    uiCanvas.width = W;
+    uiCanvas.height = H;
+    const uiCtx = uiCanvas.getContext('2d');
+
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(W, H, false);
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(isHoriz ? 34 : 38, W / H, 0.2, 120);
+
+    // Warm Daylight Toy-Diorama Lighting Rig
+    const hemi = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 1.15);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.45);
+    sun.position.set(11, 18, 13);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 55;
+    sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+    sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xbae6fd, 0.45);
+    fill.position.set(-10, 8, -8);
+    scene.add(fill);
+
+    const worlds = buildBizWorlds(scene, ep);
+
+    const params = new URLSearchParams(location.search);
+    const cleanMode = params.has('clean') || params.get('render') === '1';
+
+    function fitViewport() {
+      const s = cleanMode ? 1 : Math.min(window.innerWidth / W, window.innerHeight / H);
+      const dw = Math.round(W * s), dh = Math.round(H * s);
+      wrap.style.width = dw + 'px'; wrap.style.height = dh + 'px';
+      glCanvas.style.width = dw + 'px'; glCanvas.style.height = dh + 'px';
+      uiCanvas.style.width = dw + 'px'; uiCanvas.style.height = dh + 'px';
+    }
+    fitViewport();
+    window.addEventListener('resize', fitViewport);
+
+    function seek(t) {
+      const clampedT = Math.max(0, Math.min(DUR, Number(t) || 0));
+      const found = window.BizCore.findScene(ep.scenes || [], clampedT);
+      const sc = found.scene || { id: 'default', start: 0, end: DUR, world: 'town' };
+
+      updateBizWorlds(worlds, sc, clampedT, camera, renderer);
+      renderer.render(scene, camera);
+
+      uiCtx.clearRect(0, 0, W, H);
+      window.BizUI.renderUI(uiCtx, W, H, ep, sc, words, clampedT);
+
+      return { t: clampedT, sceneId: sc.id || 'scene', env: sc.world || 'town' };
+    }
+
+    window.setTime = seek;
+    window.FILM = {
+      DUR, FPS, W, H, FORMAT: fmt, seek,
+      getScenes: () => (ep.scenes || []).map((s, i) => ({ id: s.id || ('scene_' + i), start: s.start, end: s.end })),
+      getCues: () => window.BizCore.collectSfxCues(ep),
+    };
+
+    const startT = parseFloat(params.get('t') || '0');
+    seek(startT);
+    document.body.dataset.ready = '1';
+    window.__STAGE_READY__ = true;
+
+    if (!cleanMode && params.get('controls') !== '0') {
+      const hud = document.getElementById('hud-bar');
+      const btn = document.getElementById('btn-play');
+      const scrub = document.getElementById('scrubber');
+      const lbl = document.getElementById('time-lbl');
+      hud.style.display = 'flex';
+      scrub.max = DUR; scrub.value = startT; lbl.textContent = startT.toFixed(2) + 's';
+      let playing = false, curT = startT, lastTs = 0;
+      btn.onclick = () => { playing = !playing; btn.textContent = playing ? 'Pause' : 'Play'; lastTs = performance.now(); if (playing) requestAnimationFrame(tick); };
+      scrub.oninput = () => { curT = parseFloat(scrub.value); lbl.textContent = curT.toFixed(2) + 's'; seek(curT); };
+      function tick(now) {
+        if (!playing) return;
+        const dt = Math.min(0.1, (now - lastTs) / 1000);
+        lastTs = now; curT += dt; if (curT > DUR) curT = 0;
+        scrub.value = curT; lbl.textContent = curT.toFixed(2) + 's';
+        seek(curT); requestAnimationFrame(tick);
+      }
+    }
+  </script>
+</body>
+</html>
